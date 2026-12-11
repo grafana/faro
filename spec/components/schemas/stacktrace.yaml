@@ -11,3 +11,9 @@ components:
             $ref: '#/components/schemas/Frame'
           minItems: 0
           x-go-type-skip-optional-pointer: true
+        raw:
+          type: string
+          description: >-
+            Original stacktrace text. Set it when the receiver cannot fully parse the
+            stack into frames. Native Android and iOS SDKs also send the stack as text here.
+          x-go-type-skip-optional-pointer: true
