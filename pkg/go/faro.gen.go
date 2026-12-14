@@ -35,6 +35,33 @@ func (e DeviceThermalState) Valid() bool {
 	}
 }
 
+// Defines values for ExceptionCategory.
+const (
+	ExceptionCategoryCrash          ExceptionCategory = "crash"
+	ExceptionCategoryHandledError   ExceptionCategory = "handled_error"
+	ExceptionCategoryHang           ExceptionCategory = "hang"
+	ExceptionCategoryOsKill         ExceptionCategory = "os_kill"
+	ExceptionCategoryUnhandledError ExceptionCategory = "unhandled_error"
+)
+
+// Valid indicates whether the value is a known member of the ExceptionCategory enum.
+func (e ExceptionCategory) Valid() bool {
+	switch e {
+	case ExceptionCategoryCrash:
+		return true
+	case ExceptionCategoryHandledError:
+		return true
+	case ExceptionCategoryHang:
+		return true
+	case ExceptionCategoryOsKill:
+		return true
+	case ExceptionCategoryUnhandledError:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Kind.
 const (
 	KindEvent       Kind = "event"
@@ -293,10 +320,19 @@ type Event struct {
 // Exception holds all the data regarding an exception.
 type Exception struct {
 	// Action holds data about user action events. These are events that are directly related to user interactions as well as the parent action itself
-	Action  Action           `json:"action,omitempty"`
-	Context ExceptionContext `json:"context,omitempty"`
+	Action Action `json:"action,omitempty"`
 
-	// Fatal Whether this exception caused app termination (crash, ANR, OOM). Defaults to false when not set. Web exceptions are typically non-fatal; mobile SDKs set this for native crash reports.
+	// Category How the exception happened. Values:
+	// - `crash`: the process ended. The SDK reports it on the next launch.
+	// - `hang`: the main thread did not respond (Android ANR, iOS app hang).
+	// - `os_kill`: the OS ended the app for a resource reason, such as low memory, while the app was in use.
+	// - `handled_error`: the app caught the error and reported it, for example with `pushError`.
+	// - `unhandled_error`: the error reached a global handler and the app kept running.
+	Category ExceptionCategory `json:"category,omitempty"`
+	Context  ExceptionContext  `json:"context,omitempty"`
+
+	// Fatal Deprecated. New SDKs do not send this field. Use `category` instead. Old SDKs set it to true when the exception ended the app.
+	// Deprecated: Use `category` instead.
 	Fatal bool `json:"fatal,omitempty"`
 
 	// Fingerprint Custom grouping fingerprint
@@ -317,6 +353,14 @@ type Exception struct {
 	// Value Exception message
 	Value string `json:"value,omitempty"`
 }
+
+// ExceptionCategory How the exception happened. Values:
+// - `crash`: the process ended. The SDK reports it on the next launch.
+// - `hang`: the main thread did not respond (Android ANR, iOS app hang).
+// - `os_kill`: the OS ended the app for a resource reason, such as low memory, while the app was in use.
+// - `handled_error`: the app caught the error and reported it, for example with `pushError`.
+// - `unhandled_error`: the error reached a global handler and the app kept running.
+type ExceptionCategory string
 
 // ExceptionContext defines model for ExceptionContext.
 type ExceptionContext map[string]string
@@ -645,6 +689,9 @@ type SpanEvent struct {
 type Stacktrace struct {
 	// Frames Ordered list of stack frames (innermost first)
 	Frames []Frame `json:"frames,omitempty"`
+
+	// Raw Original stacktrace text. Set it when the receiver cannot fully parse the stack into frames. Native Android and iOS SDKs also send the stack as text here.
+	Raw string `json:"raw,omitempty"`
 }
 
 // TimeFormat defines model for TimeFormat.

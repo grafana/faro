@@ -25,12 +25,29 @@ components:
           type: string
           description: Exception class or type name
           x-go-type-skip-optional-pointer: true
+        category:
+          type: string
+          description: |-
+            How the exception happened. Values:
+            - `crash`: the process ended. The SDK reports it on the next launch.
+            - `hang`: the main thread did not respond (Android ANR, iOS app hang).
+            - `os_kill`: the OS ended the app for a resource reason, such as low memory, while the app was in use.
+            - `handled_error`: the app caught the error and reported it, for example with `pushError`.
+            - `unhandled_error`: the error reached a global handler and the app kept running.
+          enum:
+            - crash
+            - hang
+            - os_kill
+            - handled_error
+            - unhandled_error
+          x-go-type-skip-optional-pointer: true
         fatal:
           type: boolean
+          deprecated: true
+          x-deprecated-reason: Use `category` instead.
           description: >
-            Whether this exception caused app termination (crash, ANR, OOM).
-            Defaults to false when not set. Web exceptions are typically
-            non-fatal; mobile SDKs set this for native crash reports.
+            Deprecated. New SDKs do not send this field. Use `category` instead.
+            Old SDKs set it to true when the exception ended the app.
           x-go-type-skip-optional-pointer: true
         fingerprint:
           type: string
